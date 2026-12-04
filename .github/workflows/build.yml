@@ -1,66 +1,44 @@
-name: Build mod
+
+name: Build BlockSwap
 
 on:
   push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
+          cache: gradle
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Verify Java
+        run: java -version
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build BlockSwap
+        working-directory: blockswap-26.3-porting-scaffold/blockswap
+        run: gradle build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
         with:
-          gradle-version: '9.8.2'
-
-      - name: Find and build project
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          echo "Searching for Gradle project..."
-
-          PROJECT_FILE=$(find . -type f -name settings.gradle -print -quit)
-
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "::error::Could not find settings.gradle"
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "Found project at: $PROJECT_DIR"
-
-          cd "$PROJECT_DIR"
-
-          echo "Java version:"
-          java -version
-
-          echo "Building BlockSwap..."
-          gradle --no-daemon clean build --stacktrace
-
-          echo "Collecting JAR files..."
-          mkdir -p "$GITHUB_WORKSPACE/artifacts"
-
-          find build/libs -maxdepth 1 -type f \
-            -name '*.jar' ! -name '*-sources.jar' \
-            -exec cp {} "$GITHUB_WORKSPACE/artifacts/" \;
-
-          if ! find "$GITHUB_WORKSPACE/artifacts" -type f -name '*.jar' | grep -q .; then
-            echo "::error::No mod JAR was generated"
-            exit 1
-          fi
-
-          ls -lh "$GITHUB_WORKSPACE/artifacts"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: blockswap-jar
-          path: artifacts/*.jar
+          name: BlockSwap-26.3
+          path: blockswap-26.3-porting-scaffold/blockswap/build/libs/*.jar
           if-no-files-found: error
