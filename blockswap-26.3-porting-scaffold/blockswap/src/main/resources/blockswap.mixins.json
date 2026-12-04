@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.example.blockswap.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "BlockRenderManagerMixin",
+    "ItemModelManagerMixin",
+    "ItemStackMixin",
+    "BlockStateEffectsMixin",
+    "BlockStateParticleEffectMixin",
+    "ClientWorldBreakParticlesMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "blockswap",
+  "version": "${version}",
+  "name": "Block Swap",
+  "description": "Client-side: visually render one block as another.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.blockswap.BlockSwapMod"],
+    "modmenu": ["com.example.blockswap.BlockSwapModMenu"]
+  },
+  "mixins": ["blockswap.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": "*" }
+}
